@@ -163,7 +163,7 @@ class Editor:
             return
         try:
             data = preview_frame(self.clip.path, self.position.get(),
-                                 self.rotation.get())
+                                 self.rotation.get(), self.clip.duration)
             photo = tk.PhotoImage(data=data)
         except (ValueError, OSError, tk.TclError) as exc:
             self.photo = None

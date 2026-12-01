@@ -31,6 +31,10 @@ class VideoTests(unittest.TestCase):
         frame = preview_frame(SAMPLE, 2, "Без поворота")
         self.assertTrue(frame.startswith(b"\x89PNG\r\n\x1a\n"))
 
+    def test_end_of_timeline_shows_last_frame(self):
+        frame = preview_frame(SAMPLE, 6, "Без поворота", duration=6)
+        self.assertTrue(frame.startswith(b"\x89PNG"))
+
     def test_export_rotates_trims_and_mutes(self):
         edit = Edit.parse("1", "4", "90° вправо", True, 6)
         with tempfile.TemporaryDirectory() as folder:

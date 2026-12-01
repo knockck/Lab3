@@ -83,14 +83,21 @@ def inspect_clip(path: Path) -> Clip:
     return Clip(path.resolve(), width, height, seconds, audio)
 
 
-def preview_frame(path, seconds, rotation):
+def preview_frame(path, seconds, rotation, duration=None):
     filters = [ROTATIONS[rotation],
                "scale=480:270:force_original_aspect_ratio=decrease"]
+    # Время конца клипа идёт сразу после последнего кадра.
+    if duration is not None and seconds >= duration:
+        seconds = max(0, duration - 1)
+        filters.append("reverse")
     args = ["ffmpeg", "-nostdin", "-v", "error", "-ss", str(seconds),
             "-i", str(path.resolve()), "-map", "0:V:0", "-frames:v", "1",
             "-vf", ",".join(filter(None, filters)), "-f", "image2pipe",
             "-c:v", "png", "pipe:1"]
     data = read_output(args, 12)
+    if not data and duration is not None and seconds > 0 and (
+            "reverse" not in filters):
+        return preview_frame(path, duration, rotation, duration)
     if not data:
         raise ValueError("В этой позиции нет кадра. Сдвиньте ползунок влево.")
     return data
