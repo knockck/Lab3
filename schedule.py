@@ -65,4 +65,3 @@ def save_plan(path: Path, stages: list[Stage]) -> None:
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
-
